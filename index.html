@@ -1330,7 +1330,7 @@
       if (step === 1) {
         if (!a.d_name || a.d_name.trim().length < 3) return highlightError('d_name', 'لطفاً نام و نام خانوادگی را وارد کنید.');
         const phone = toEnglishDigits(a.d_phone);
-        if (phone!=="&&!/^09\d{9}$/.test(phone)) return highlightError('d_phone', 'شماره تماس باید ۱۱ رقم و با 09 شروع شود.');
+        if (phone.length > 0 && !/^09\d{9}$/.test(phone)) return highlightError('d_phone', 'شماره تماس باید ۱۱ رقم و با 09 شروع شود.');
         const age = Number(toEnglishDigits(a.d_age));
         if (!a.d_age || isNaN(age) || age < 22 || age > 65) return highlightError('d_age', 'سن باید عددی بین ۲۲ تا ۶۵ سال باشد.');
         if (!a.d_gender) return highlightError('d_gender', 'لطفاً جنسیت را انتخاب کنید.');
