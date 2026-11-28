@@ -790,7 +790,7 @@
         html += renderSubheading('قسمت ۱: اطلاعات فردی و آنتروپومتریک');
         html += renderTextInputQuestion('d_name', '۱', 'نام و نام خانوادگی', { placeholder: 'مثلاً: علی محمدی' });
         html += renderTextInputQuestion('d_phone', '۲', 'شماره تماس', { inputmode: 'tel', dir: 'ltr', placeholder: '09123456789', hint: 'شماره موبایل ۱۱ رقمی (شروع با 09)' });
-        html += renderTextInputQuestion('d_age', '۳', 'سن', { inputmode: 'numeric', dir: 'ltr', placeholder: 'مثلاً 36', unit: 'سال', hint: 'بازه مجاز: ۱۸ تا ۷۰ سال' });
+        html += renderTextInputQuestion('d_age', '۳', 'سن', { inputmode: 'numeric', dir: 'ltr', placeholder: 'مثلاً 36', unit: 'سال', hint: 'بازه مجاز: ۲۲ تا ۶۵ سال' });
         html += renderRadioQuestion('d_gender', '۴', 'جنسیت', [
           { label: 'زن', val: '1' },
           { label: 'مرد', val: '2' }
@@ -1330,9 +1330,9 @@
       if (step === 1) {
         if (!a.d_name || a.d_name.trim().length < 3) return highlightError('d_name', 'لطفاً نام و نام خانوادگی را وارد کنید.');
         const phone = toEnglishDigits(a.d_phone);
-        if (!/^09\d{9}$/.test(phone)) return highlightError('d_phone', 'شماره تماس باید ۱۱ رقم و با 09 شروع شود.');
+        if (phone!=="&&!/^09\d{9}$/.test(phone)) return highlightError('d_phone', 'شماره تماس باید ۱۱ رقم و با 09 شروع شود.');
         const age = Number(toEnglishDigits(a.d_age));
-        if (!a.d_age || isNaN(age) || age < 18 || age > 70) return highlightError('d_age', 'سن باید عددی بین ۱۸ تا ۷۰ سال باشد.');
+        if (!a.d_age || isNaN(age) || age < 22 || age > 65) return highlightError('d_age', 'سن باید عددی بین ۲۲ تا ۶۵ سال باشد.');
         if (!a.d_gender) return highlightError('d_gender', 'لطفاً جنسیت را انتخاب کنید.');
         const height = Number(toEnglishDigits(a.d_height));
         if (!a.d_height || isNaN(height) || height < 130 || height > 220) return highlightError('d_height', 'قد باید عددی بین ۱۳۰ تا ۲۲۰ سانتی‌متر باشد.');
