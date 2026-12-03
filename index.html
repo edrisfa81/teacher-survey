@@ -629,11 +629,20 @@
 
     // رنگ‌بندی زنده نقشه بدن CMDQ
 function getVasColor(vas) {
-      const v = Number(vas) || 0;
-      if (v === 0) return '#cbd5e1';
-      if (v <= 3) return '#facc15';
-      if (v <= 6) return '#fb923c';
-      return '#ef4444';
+      const colors = [
+        '#cbd5e1', // 0
+        '#22c55e', // 1 - سبز
+        '#4ade80', // 2 - سبز روشن
+        '#84cc16', // 3 - سبز-زرد
+        '#eab308', // 4 - زرد
+        '#f59e0b', // 5 - زرد-نارنجی
+        '#f97316', // 6 - نارنجی
+        '#ea580c', // 7 - نارنجی تیره
+        '#ef4444', // 8 - قرمز
+        '#dc2626', // 9 - قرمز تیره
+        '#b91c1c'  // 10 - قرمز بسیار شدید
+      ];
+      return colors[Number(vas)] || '#cbd5e1';
     }
 
     function getZoneColor(regionKey) {
@@ -682,15 +691,21 @@ function getVasColor(vas) {
       }
     }
 
-    function setCmdqVas(regionKey, val) {
+  function setCmdqVas(regionKey, val) {
       state.answers[`vas_${regionKey}`] = String(val);
       saveDraft();
+      const color = getVasColor(val);
       const badge = document.getElementById(`vas_badge_${regionKey}`);
-      if (badge) badge.textContent = `${val} از ۱۰`;
+      if (badge) {
+        badge.textContent = `${val} از ۱۰`;
+        badge.style.backgroundColor = color;
+        badge.style.color = '#ffffff';
+      }
+      const slider = document.getElementById(`vas_slider_${regionKey}`);
+      if (slider) slider.style.accentColor = color;
       const zone = document.getElementById(`svg_zone_${regionKey}`);
-      if (zone) zone.setAttribute('fill', getVasColor(val));
+      if (zone) zone.setAttribute('fill', color);
     }
-
 function renderAnatomicalMap() {
       const noPain = !!state.answers.cmdq_no_pain;
       return `
@@ -1335,11 +1350,12 @@ if (activeRegions.length === 0 && !state.answers.cmdq_no_pain) {
                 <div data-qid="${vasKey}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-sm font-bold text-slate-800"><span class="text-blue-600 ml-1">۴.</span>شدت درد در «${reg.label}» (مقیاس VAS از ۱ تا ۱۰):</span>
-                    <span id="vas_badge_${reg.key}" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">${curVas} از ۱۰</span>
+                  <span id="vas_badge_${reg.key}" style="background-color: ${getVasColor(curVas)}; color: #ffffff;" class="text-xs font-extrabold px-2.5 py-1 rounded-lg shadow-sm transition-colors">${curVas} از ۱۰</span>
                   </div>
-                  <input type="range" min="1" max="10" value="${curVas}" dir="ltr"
+                  <input id="vas_slider_${reg.key}" type="range" min="1" max="10" value="${curVas}" dir="ltr"
                     oninput="setCmdqVas('${reg.key}', this.value)"
-                    class="w-full h-2.5 accent-blue-600 cursor-pointer" />
+                    style="accent-color: ${getVasColor(curVas)};"
+                    class="w-full h-2.5 cursor-pointer" />
                   <div dir="ltr" class="flex justify-between text-[11px] font-semibold text-slate-500 mt-1.5">
                     <span>۱ = درد بسیار خفیف</span>
                     <span>۱۰ = بدترین درد قابل تصور</span>
