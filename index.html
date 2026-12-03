@@ -691,13 +691,22 @@ function getVasColor(vas) {
       if (zone) zone.setAttribute('fill', getVasColor(val));
     }
 
-    function renderAnatomicalMap() {
+function renderAnatomicalMap() {
       const noPain = !!state.answers.cmdq_no_pain;
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">نقشه آناتومیک تعاملی (نمای پشت)</h4>
-            <span class="text-[11px] text-blue-600 font-bold">روی نواحی دردناک کلیک کنید</span>
+            <span class="text-[11px] text-blue-600 font-bold">فقط نواحی دارای درد را انتخاب کنید</span>
+          </div>
+
+          <!-- باکس راهنمای ساده و واضح -->
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3 text-xs text-slate-700 leading-relaxed">
+            <strong>راهنمای تکمیل این بخش:</strong>
+            <ol class="list-decimal pr-4 mt-1 space-y-1">
+              <li>هر ناحیه‌ای که طی هفته کاری گذشته در آن احساس <strong>درد یا ناراحتی</strong> داشته‌اید، روی تصویر (یا دکمه‌های زیر آن) انتخاب کنید.</li>
+              <li>پس از انتخاب هر ناحیه، <strong>چند سؤال کوتاه در پایین همین صفحه</strong> برای آن باز می‌شود که باید تکمیل کنید.</li>
+            </ol>
           </div>
 
           <div class="text-center my-3">
@@ -710,12 +719,12 @@ function getVasColor(vas) {
           </div>
 
           <div class="flex justify-center">
-            <svg viewBox="0 0 280 285" class="w-full max-w-[260px] h-auto">
-              <!-- سر -->
-              <ellipse cx="140" cy="30" rx="20" ry="24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+            <svg viewBox="0 0 280 355" class="w-full max-w-[260px] h-auto">
+              <!-- سر (غیرقابل انتخاب) -->
+              <ellipse cx="140" cy="30" rx="20" ry="24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" pointer-events="none"/>
               <!-- ۱. گردن -->
               <rect id="svg_zone_neck" x="128" y="54" width="24" height="22" rx="6" fill="${getZoneColor('neck')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('neck')"/>
-              <!-- ۲ و ۳. شانه چپ و راست (نمای پشت: چپ تصویر = چپ بدن، راست تصویر = راست بدن) -->
+              <!-- ۲ و ۳. شانه چپ و راست -->
               <path id="svg_zone_l_shoulder" d="M84 82 Q105 70 128 78 L122 104 L78 100 Z" fill="${getZoneColor('l_shoulder')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('l_shoulder')"/>
               <path id="svg_zone_r_shoulder" d="M196 82 Q175 70 152 78 L158 104 L202 100 Z" fill="${getZoneColor('r_shoulder')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('r_shoulder')"/>
               <!-- ۴. بخش فوقانی پشت -->
@@ -723,11 +732,23 @@ function getVasColor(vas) {
               <!-- ۵ و ۶. بخش فوقانی بازو چپ و راست -->
               <rect id="svg_zone_l_upper_arm" x="66" y="102" width="24" height="58" rx="10" fill="${getZoneColor('l_upper_arm')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('l_upper_arm')"/>
               <rect id="svg_zone_r_upper_arm" x="190" y="102" width="24" height="58" rx="10" fill="${getZoneColor('r_upper_arm')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('r_upper_arm')"/>
+              <!-- ساعدها و دست‌ها (غیرقابل انتخاب، صرفاً جهت تشخیص بهتر فرم بدن) -->
+              <path d="M68 162 L88 162 L82 222 Q73 226 64 222 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6" pointer-events="none"/>
+              <path d="M192 162 L212 162 L216 222 Q207 226 198 222 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6" pointer-events="none"/>
+              <ellipse cx="73" cy="233" rx="8" ry="11" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" pointer-events="none"/>
+              <ellipse cx="207" cy="233" rx="8" ry="11" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" pointer-events="none"/>
               <!-- ۷. کمر -->
               <path id="svg_zone_lower_back" d="M115 144 L165 144 L162 192 L118 192 Z" fill="${getZoneColor('lower_back')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('lower_back')"/>
               <!-- ۸. لگن / باسن -->
               <path id="svg_zone_hip" d="M114 194 L166 194 L174 242 Q140 250 106 242 Z" fill="${getZoneColor('hip')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('hip')"/>
-              <!-- راهنمای چپ و راست -->
+              <line x1="140" y1="216" x2="140" y2="245" stroke="#475569" stroke-width="1.2" opacity="0.45" pointer-events="none"/>
+              <!-- ران‌ها (غیرقابل انتخاب، جهت تفکیک واضح باسن و ران) -->
+              <path d="M108 245 L138 248 L135 332 Q122 338 111 332 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.8" pointer-events="none"/>
+              <path d="M172 245 L142 248 L145 332 Q158 338 169 332 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.8" pointer-events="none"/>
+              <!-- برچسب‌های کمکی روی تنه و جهت چپ/راست -->
+              <text x="140" y="115" font-size="9" font-weight="bold" fill="#1e293b" text-anchor="middle" pointer-events="none">پشت فوقانی</text>
+              <text x="140" y="172" font-size="10.5" font-weight="bold" fill="#1e293b" text-anchor="middle" pointer-events="none">کمر</text>
+              <text x="140" y="210" font-size="9.5" font-weight="bold" fill="#1e293b" text-anchor="middle" pointer-events="none">باسن</text>
               <text x="42" y="72" font-size="11" font-weight="bold" fill="#64748b" text-anchor="middle">چپ</text>
               <text x="238" y="72" font-size="11" font-weight="bold" fill="#64748b" text-anchor="middle">راست</text>
             </svg>
@@ -1271,7 +1292,9 @@ function getVasColor(vas) {
         html += `<div data-qid="cmdq_map_box" class="mb-6">${renderAnatomicalMap()}</div>`;
 
         const activeRegions = CMDQ_REGIONS.filter(r => state.answers[`cmdq_${r.key}_active`]);
-
+if (activeRegions.length === 0 && !state.answers.cmdq_no_pain) {
+          html += `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3.5 mb-5 text-xs sm:text-sm text-center font-medium">پس از انتخاب هر ناحیه روی نقشه بالا، سؤالات مربوط به همان بخش در این قسمت نمایش داده می‌شود.</div>`;
+        }
         if (activeRegions.length > 0) {
           html += renderSubheading(`تکمیل جزئیات برای نواحی انتخاب‌شده (${activeRegions.length} ناحیه)`);
           activeRegions.forEach(reg => {
