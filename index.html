@@ -478,18 +478,15 @@
       }
     ];
 
-    const CMDQ_REGIONS = [
+   const CMDQ_REGIONS = [
       { key: 'neck', num: '۱', label: 'گردن' },
-      { key: 'shoulder', num: '۲', label: 'شانه (راست / چپ)' },
-      { key: 'upper_back', num: '۳', label: 'قسمت فوقانی پشت' },
-      { key: 'upper_arm', num: '۴', label: 'قسمت فوقانی بازو' }
-    ];
-
-    const VAS_REGIONS = [
-      { key: 'vas_neck', num: '۱', label: 'ناحیه گردن' },
-      { key: 'vas_r_shoulder', num: '۲', label: 'ناحیه شانه راست' },
-      { key: 'vas_l_shoulder', num: '۳', label: 'ناحیه شانه چپ' },
-      { key: 'vas_upper_back', num: '۴', label: 'ناحیه پشت فوقانی (بین دو کتف)' }
+      { key: 'r_shoulder', num: '۲', label: 'شانه راست' },
+      { key: 'l_shoulder', num: '۳', label: 'شانه چپ' },
+      { key: 'upper_back', num: '۴', label: 'بخش فوقانی پشت' },
+      { key: 'r_upper_arm', num: '۵', label: 'بخش فوقانی بازوی راست' },
+      { key: 'l_upper_arm', num: '۶', label: 'بخش فوقانی بازوی چپ' },
+      { key: 'lower_back', num: '۷', label: 'کمر' },
+      { key: 'hip', num: '۸', label: 'لگن / باسن' }
     ];
 
     // =========================================================================
@@ -631,68 +628,135 @@
     }
 
     // رنگ‌بندی زنده نقشه بدن CMDQ
-    function getZoneColor(regionKey) {
-      const freq = state.answers[`cmdq_${regionKey}_freq`];
-      if (freq === undefined || freq === '') return '#cbd5e1'; // پاسخ‌نداده
-      const f = Number(freq);
-      if (f === 0) return '#10b981'; // هرگز (سبز)
-      if (f <= 2) return '#f59e0b';  // گاهی (زرد/نارنجی)
-      return '#ef4444';              // روزانه (قرمز)
+function getVasColor(vas) {
+      const v = Number(vas) || 0;
+      if (v === 0) return '#cbd5e1';
+      if (v <= 3) return '#facc15';
+      if (v <= 6) return '#fb923c';
+      return '#ef4444';
     }
 
-    function scrollToCmdqRegion(regionKey) {
-      const el = document.getElementById(`cmdq_card_${regionKey}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function getZoneColor(regionKey) {
+      if (state.answers.cmdq_no_pain) return '#10b981';
+      if (!state.answers[`cmdq_${regionKey}_active`]) return '#cbd5e1';
+      return getVasColor(state.answers[`vas_${regionKey}`] || 1);
+    }
+
+    function toggleCmdqNoPain() {
+      const next = !state.answers.cmdq_no_pain;
+      state.answers.cmdq_no_pain = next;
+      if (next) {
+        CMDQ_REGIONS.forEach(r => {
+          state.answers[`cmdq_${r.key}_active`] = false;
+          state.answers[`cmdq_${r.key}_freq`] = '0';
+          state.answers[`cmdq_${r.key}_sev`] = '0';
+          state.answers[`cmdq_${r.key}_int`] = '0';
+          state.answers[`vas_${r.key}`] = '0';
+        });
+      }
+      saveDraft();
+      render();
+    }
+
+    function toggleCmdqRegion(regionKey) {
+      state.answers.cmdq_no_pain = false;
+      const next = !state.answers[`cmdq_${regionKey}_active`];
+      state.answers[`cmdq_${regionKey}_active`] = next;
+      if (next) {
+        if (!state.answers[`vas_${regionKey}`] || state.answers[`vas_${regionKey}`] === '0') {
+          state.answers[`vas_${regionKey}`] = '1';
+        }
+      } else {
+        state.answers[`cmdq_${regionKey}_freq`] = '0';
+        state.answers[`cmdq_${regionKey}_sev`] = '0';
+        state.answers[`cmdq_${regionKey}_int`] = '0';
+        state.answers[`vas_${regionKey}`] = '0';
+      }
+      saveDraft();
+      render();
+      if (next) {
+        setTimeout(() => {
+          const el = document.getElementById(`cmdq_card_${regionKey}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+    }
+
+    function setCmdqVas(regionKey, val) {
+      state.answers[`vas_${regionKey}`] = String(val);
+      saveDraft();
+      const badge = document.getElementById(`vas_badge_${regionKey}`);
+      if (badge) badge.textContent = `${val} از ۱۰`;
+      const zone = document.getElementById(`svg_zone_${regionKey}`);
+      if (zone) zone.setAttribute('fill', getVasColor(val));
     }
 
     function renderAnatomicalMap() {
-      const cNeck = getZoneColor('neck');
-      const cShoulder = getZoneColor('shoulder');
-      const cBack = getZoneColor('upper_back');
-      const cArm = getZoneColor('upper_arm');
+      const noPain = !!state.answers.cmdq_no_pain;
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">نقشه آناتومیک تعاملی (نمای پشت)</h4>
-            <span class="text-[11px] text-slate-500">روی هر ناحیه کلیک کنید</span>
+            <span class="text-[11px] text-blue-600 font-bold">روی نواحی دردناک کلیک کنید</span>
           </div>
+
+          <div class="text-center my-3">
+            <button type="button" onclick="toggleCmdqNoPain()"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${
+                noPain ? 'bg-emerald-50 border-emerald-600 text-emerald-800' : 'bg-slate-50 border-slate-300 text-slate-700 hover:border-emerald-400'
+              }">
+              ${noPain ? '✓ در هیچ‌کدام از این نواحی دردی نداشتم' : 'در هیچ‌کدام از این نواحی دردی نداشتم'}
+            </button>
+          </div>
+
           <div class="flex justify-center">
-            <svg viewBox="0 0 280 250" class="w-full max-w-[260px] h-auto">
+            <svg viewBox="0 0 280 285" class="w-full max-w-[260px] h-auto">
               <!-- سر -->
-              <ellipse cx="140" cy="36" rx="22" ry="26" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+              <ellipse cx="140" cy="30" rx="20" ry="24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
               <!-- ۱. گردن -->
-              <rect x="127" y="60" width="26" height="24" rx="6" fill="${cNeck}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="scrollToCmdqRegion('neck')"/>
-              <!-- ۲. شانه‌ها (چپ و راست) -->
-              <path d="M84 88 Q105 76 127 84 L122 112 L78 108 Z" fill="${cShoulder}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="scrollToCmdqRegion('shoulder')"/>
-              <path d="M196 88 Q175 76 153 84 L158 112 L202 108 Z" fill="${cShoulder}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="scrollToCmdqRegion('shoulder')"/>
-              <!-- ۳. قسمت فوقانی پشت (بین دو کتف) -->
-              <path d="M122 86 L158 86 L166 158 L114 158 Z" fill="${cBack}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="scrollToCmdqRegion('upper_back')"/>
-              <!-- کمر پایین (غیرفعال، صرفاً جهت فرم بدن) -->
-              <path d="M114 158 L166 158 L162 215 L118 215 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-              <!-- ۴. قسمت فوقانی بازو (چپ و راست) -->
-              <rect x="66" y="108" width="24" height="62" rx="10" fill="${cArm}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="scrollToCmdqRegion('upper_arm')"/>
-              <rect x="190" y="108" width="24" height="62" rx="10" fill="${cArm}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="scrollToCmdqRegion('upper_arm')"/>
-              <!-- برچسب‌ها -->
-              <text x="236" y="74" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">گردن</text>
-              <line x1="155" y1="72" x2="214" y2="72" stroke="#64748b" stroke-dasharray="3 2"/>
-              <text x="242" y="100" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">شانه</text>
-              <line x1="198" y1="96" x2="222" y2="96" stroke="#64748b" stroke-dasharray="3 2"/>
-              <text x="34" y="128" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">پشت فوقانی</text>
-              <line x1="68" y1="124" x2="116" y2="124" stroke="#64748b" stroke-dasharray="3 2"/>
-              <text x="245" y="148" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">بازو</text>
-              <line x1="214" y1="144" x2="228" y2="144" stroke="#64748b" stroke-dasharray="3 2"/>
+              <rect id="svg_zone_neck" x="128" y="54" width="24" height="22" rx="6" fill="${getZoneColor('neck')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('neck')"/>
+              <!-- ۲ و ۳. شانه چپ و راست (نمای پشت: چپ تصویر = چپ بدن، راست تصویر = راست بدن) -->
+              <path id="svg_zone_l_shoulder" d="M84 82 Q105 70 128 78 L122 104 L78 100 Z" fill="${getZoneColor('l_shoulder')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('l_shoulder')"/>
+              <path id="svg_zone_r_shoulder" d="M196 82 Q175 70 152 78 L158 104 L202 100 Z" fill="${getZoneColor('r_shoulder')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('r_shoulder')"/>
+              <!-- ۴. بخش فوقانی پشت -->
+              <path id="svg_zone_upper_back" d="M122 80 L158 80 L165 142 L115 142 Z" fill="${getZoneColor('upper_back')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('upper_back')"/>
+              <!-- ۵ و ۶. بخش فوقانی بازو چپ و راست -->
+              <rect id="svg_zone_l_upper_arm" x="66" y="102" width="24" height="58" rx="10" fill="${getZoneColor('l_upper_arm')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('l_upper_arm')"/>
+              <rect id="svg_zone_r_upper_arm" x="190" y="102" width="24" height="58" rx="10" fill="${getZoneColor('r_upper_arm')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('r_upper_arm')"/>
+              <!-- ۷. کمر -->
+              <path id="svg_zone_lower_back" d="M115 144 L165 144 L162 192 L118 192 Z" fill="${getZoneColor('lower_back')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('lower_back')"/>
+              <!-- ۸. لگن / باسن -->
+              <path id="svg_zone_hip" d="M114 194 L166 194 L174 242 Q140 250 106 242 Z" fill="${getZoneColor('hip')}" stroke="#475569" stroke-width="1.8" class="body-zone" onclick="toggleCmdqRegion('hip')"/>
+              <!-- راهنمای چپ و راست -->
+              <text x="42" y="72" font-size="11" font-weight="bold" fill="#64748b" text-anchor="middle">چپ</text>
+              <text x="238" y="72" font-size="11" font-weight="bold" fill="#64748b" text-anchor="middle">راست</text>
             </svg>
           </div>
-          <div class="flex flex-wrap justify-center gap-3 mt-2 text-[11px] font-medium text-slate-600">
-            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></i>بی‌پاسخ</span>
-            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>بدون درد</span>
-            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i>گاهی</span>
-            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i>روزانه</span>
+
+          <!-- دکمه‌های انتخاب سریع برای راحتی در موبایل -->
+          <div class="flex flex-wrap justify-center gap-1.5 mt-3">
+            ${CMDQ_REGIONS.map(r => {
+              const active = !!state.answers[`cmdq_${r.key}_active`];
+              return `
+                <button type="button" onclick="toggleCmdqRegion('${r.key}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+                  }">
+                  ${active ? '✓ ' : '+ '}${r.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 mt-3 pt-2.5 border-t border-slate-100 text-[11px] font-medium text-slate-600">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></i>انتخاب‌نشده</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></i>خفیف (۱-۳)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></i>متوسط (۴-۶)</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i>شدید (۷-۱۰)</span>
           </div>
         </div>
       `;
     }
-
     function renderNavButtons(prevStep, nextLabel = 'مرحله بعد ←', isFinal = false) {
       return `
         <div class="flex items-center justify-between gap-3 mt-7 pt-4 border-t border-slate-200">
@@ -1195,85 +1259,73 @@
       }
 
       // ---------------- مرحله ۸: بخش ششم (CMDQ) + بخش هفتم (VAS) + سؤال پایانی ----------------
+// ---------------- مرحله ۸: بخش ششم و هفتم (CMDQ + VAS تعاملی) + سؤال پایانی ----------------
       else if (state.step === 8) {
         html += renderHeroBanner(
           'hero_body',
-          'بخش ششم و هفتم: ارزیابی درد و ناراحتی (CMDQ) و مقیاس شدت درد (VAS)',
-          'لطفاً با کمک نقشه آناتومیک، وضعیت درد و ناراحتی خود را در اندام‌های زیر طی هفته کاری گذشته مشخص کنید.',
+          'بخش ششم و هفتم: ارزیابی درد و ناراحتی (CMDQ) و شدت درد (VAS)',
+          'روی نقشه بدن (یا دکمه‌های زیر آن)، فقط نواحی‌ای را انتخاب کنید که طی هفته کاری گذشته در آن‌ها درد یا ناراحتی داشته‌اید. اگر هیچ دردی نداشتید، دکمه «دردی نداشتم» را بزنید.',
           'بخش پایانی'
         );
 
-        html += `<div class="mb-6">${renderAnatomicalMap()}</div>`;
+        html += `<div data-qid="cmdq_map_box" class="mb-6">${renderAnatomicalMap()}</div>`;
 
-        CMDQ_REGIONS.forEach(reg => {
-          const freqKey = `cmdq_${reg.key}_freq`;
-          const sevKey = `cmdq_${reg.key}_sev`;
-          const intKey = `cmdq_${reg.key}_int`;
-          const freqVal = state.answers[freqKey];
-          const showFollowup = freqVal !== undefined && freqVal !== '' && freqVal !== '0';
+        const activeRegions = CMDQ_REGIONS.filter(r => state.answers[`cmdq_${r.key}_active`]);
 
-          html += `<div id="cmdq_card_${reg.key}" class="mb-5">`;
-          html += renderSubheading(`${reg.num}. ${reg.label}`);
-          html += renderRadioQuestion(freqKey, `${reg.num}-۱`, `طی هفته کاری گذشته چند بار احساس درد و ناراحتی در ناحیه «${reg.label}» داشته‌اید؟`, [
-            { label: 'هرگز', val: '0' },
-            { label: '۱-۲ بار در هفته', val: '1.5' },
-            { label: '۳-۴ بار در هفته', val: '3.5' },
-            { label: 'یکبار در روز', val: '5' },
-            { label: 'چندین بار در روز', val: '10' }
-          ], { onChange: 'cmdq' });
+        if (activeRegions.length > 0) {
+          html += renderSubheading(`تکمیل جزئیات برای نواحی انتخاب‌شده (${activeRegions.length} ناحیه)`);
+          activeRegions.forEach(reg => {
+            const freqKey = `cmdq_${reg.key}_freq`;
+            const sevKey = `cmdq_${reg.key}_sev`;
+            const intKey = `cmdq_${reg.key}_int`;
+            const vasKey = `vas_${reg.key}`;
+            const curVas = state.answers[vasKey] || '1';
 
-          if (showFollowup) {
-            html += renderRadioQuestion(sevKey, `${reg.num}-۲`, `اگر احساس درد و ناراحتی داشته‌اید، میزان آن چقدر بوده است؟`, [
+            html += `
+              <div id="cmdq_card_${reg.key}" class="bg-blue-50/40 border-2 border-blue-200 rounded-3xl p-4 sm:p-5 mb-5">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-blue-200/70">
+                  <span class="text-sm sm:text-base font-extrabold text-blue-900">ناحیه: ${reg.label}</span>
+                  <button type="button" onclick="toggleCmdqRegion('${reg.key}')" class="text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg">حذف ناحیه ✕</button>
+                </div>
+            `;
+
+            html += renderRadioQuestion(freqKey, '۱', `طی هفته کاری گذشته چند بار احساس درد در «${reg.label}» داشته‌اید؟`, [
+              { label: '۱-۲ بار در هفته', val: '1.5' },
+              { label: '۳-۴ بار در هفته', val: '3.5' },
+              { label: 'یکبار در روز', val: '5' },
+              { label: 'چندین بار در روز', val: '10' }
+            ], { inline: true });
+
+            html += renderRadioQuestion(sevKey, '۲', `میزان ناراحتی در «${reg.label}» چقدر بوده است؟`, [
               { label: 'کم', val: '1' },
               { label: 'متوسط', val: '2' },
               { label: 'خیلی زیاد', val: '3' }
             ], { inline: true });
-            html += renderRadioQuestion(intKey, `${reg.num}-۳`, `آیا احساس درد یا ناراحتی تأثیری در توان کاری شما داشته است؟`, [
+
+            html += renderRadioQuestion(intKey, '۳', `آیا این درد تأثیری در توان کاری شما داشته است؟`, [
               { label: 'به هیچ وجه', val: '1' },
               { label: 'کم', val: '2' },
               { label: 'زیاد', val: '3' }
             ], { inline: true });
-          }
-          html += `</div>`;
-        });
 
-        // بخش هفتم: VAS رنگی ۰ تا ۱۰
-        html += renderSubheading('بخش هفتم: مقیاس شدت درد (VAS / NPRS)');
-        html += `<p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">لطفاً میانگین شدت درد خود در ۷ روز گذشته را در هر یک از نواحی زیر، با انتخاب یک عدد از <strong>۰ (بدون درد)</strong> تا <strong>۱۰ (بدترین درد قابل تصور)</strong> مشخص کنید:</p>`;
-
-        const vasColors = [
-          'bg-emerald-500 text-white', 'bg-emerald-400 text-white', 'bg-lime-500 text-white',
-          'bg-yellow-400 text-slate-900', 'bg-amber-400 text-slate-900', 'bg-amber-500 text-white',
-          'bg-orange-500 text-white', 'bg-orange-600 text-white', 'bg-red-500 text-white',
-          'bg-red-600 text-white', 'bg-rose-700 text-white'
-        ];
-
-        VAS_REGIONS.forEach(v => {
-          const cur = state.answers[v.key];
-          html += `
-            <div data-qid="${v.key}" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-4 shadow-sm transition">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-sm sm:text-[15px] font-bold text-slate-800"><span class="text-blue-600 ml-1">${v.num}.</span>${v.label}</span>
-                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${cur !== undefined ? `شدت انتخابی: ${cur} از ۱۰` : 'انتخاب نشده'}</span>
+            html += `
+                <div data-qid="${vasKey}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-slate-800"><span class="text-blue-600 ml-1">۴.</span>شدت درد در «${reg.label}» (مقیاس VAS از ۱ تا ۱۰):</span>
+                    <span id="vas_badge_${reg.key}" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">${curVas} از ۱۰</span>
+                  </div>
+                  <input type="range" min="1" max="10" value="${curVas}" dir="ltr"
+                    oninput="setCmdqVas('${reg.key}', this.value)"
+                    class="w-full h-2.5 accent-blue-600 cursor-pointer" />
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-500 mt-1.5">
+                    <span>۱ = درد بسیار خفیف</span>
+                    <span>۱۰ = بدترین درد قابل تصور</span>
+                  </div>
+                </div>
               </div>
-              <div class="grid grid-cols-11 gap-1 sm:gap-1.5" dir="ltr">
-                ${Array.from({ length: 11 }, (_, i) => {
-                  const active = String(cur) === String(i);
-                  return `
-                    <button type="button" onclick="setAnswer('${v.key}', '${i}'); render();"
-                      class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition ${
-                        active ? vasColors[i] + ' border-slate-900 scale-105 shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                      }">${i}</button>
-                  `;
-                }).join('')}
-              </div>
-              <div class="flex justify-between text-[11px] font-semibold text-slate-500 mt-2">
-                <span>۰ = بدون درد</span>
-                <span>۱۰ = بدترین درد قابل تصور</span>
-              </div>
-            </div>
-          `;
-        });
+            `;
+          });
+        }
 
         // سؤال پایانی فاز دوم
         html += renderSubheading('سؤال پایانی: تمایل به شرکت در برنامه تمرینی');
@@ -1285,7 +1337,6 @@
 
         html += renderNavButtons(7, 'ثبت نهایی پرسشنامه ✓', true);
       }
-
       // ---------------- مرحله ۹: صفحه تشکر ----------------
       else if (state.step === 9) {
         html = `
@@ -1403,21 +1454,18 @@
         if (!checkDur('ipaq_q7', 'نشستن روزانه')) return false;
       }
 
-      else if (step === 8) {
-        for (const r of CMDQ_REGIONS) {
-          const fk = `cmdq_${r.key}_freq`;
-          if (a[fk] === undefined || a[fk] === '') return highlightError(fk, `لطفاً فراوانی درد ناحیه «${r.label}» را مشخص کنید.`);
-          if (a[fk] !== '0') {
-            if (!a[`cmdq_${r.key}_sev`]) return highlightError(`cmdq_${r.key}_sev`, `لطفاً شدت درد ناحیه «${r.label}» را مشخص کنید.`);
-            if (!a[`cmdq_${r.key}_int`]) return highlightError(`cmdq_${r.key}_int`, `لطفاً تأثیر درد ناحیه «${r.label}» بر توان کاری را مشخص کنید.`);
-          }
+else if (step === 8) {
+        const activeRegions = CMDQ_REGIONS.filter(r => a[`cmdq_${r.key}_active`]);
+        if (!a.cmdq_no_pain && activeRegions.length === 0) {
+          return highlightError('cmdq_map_box', 'لطفاً حداقل یک ناحیه دردناک را روی نقشه انتخاب کنید یا دکمه «دردی نداشتم» را بزنید.');
         }
-        for (const v of VAS_REGIONS) {
-          if (a[v.key] === undefined || a[v.key] === '') return highlightError(v.key, `لطفاً شدت درد (۰ تا ۱۰) برای «${v.label}» را انتخاب کنید.`);
+        for (const r of activeRegions) {
+          if (!a[`cmdq_${r.key}_freq`] || a[`cmdq_${r.key}_freq`] === '0') return highlightError(`cmdq_${r.key}_freq`, `لطفاً فراوانی درد ناحیه «${r.label}» را مشخص کنید.`);
+          if (!a[`cmdq_${r.key}_sev`] || a[`cmdq_${r.key}_sev`] === '0') return highlightError(`cmdq_${r.key}_sev`, `لطفاً شدت ناراحتی ناحیه «${r.label}» را مشخص کنید.`);
+          if (!a[`cmdq_${r.key}_int`] || a[`cmdq_${r.key}_int`] === '0') return highlightError(`cmdq_${r.key}_int`, `لطفاً تأثیر درد ناحیه «${r.label}» بر توان کاری را مشخص کنید.`);
         }
         if (a.phase2_pref === undefined || a.phase2_pref === '') return highlightError('phase2_pref', 'لطفاً سؤال پایانی را پاسخ دهید.');
       }
-
       return true;
     }
 
@@ -1500,15 +1548,12 @@
       payload.ipaq_q6_min_day = calcMin('ipaq_q6', 'ipaq_q5');
       payload.ipaq_q7_sit_min_day = calcMin('ipaq_q7', null);
 
-      CMDQ_REGIONS.forEach(r => {
-        const f = a[`cmdq_${r.key}_freq`];
-        payload[`cmdq_${r.key}_freq`] = f !== undefined ? Number(f) : 0;
-        payload[`cmdq_${r.key}_sev`] = (f && f !== '0') ? Number(a[`cmdq_${r.key}_sev`] || 0) : 0;
-        payload[`cmdq_${r.key}_int`] = (f && f !== '0') ? Number(a[`cmdq_${r.key}_int`] || 0) : 0;
-      });
-
-      VAS_REGIONS.forEach(v => {
-        payload[v.key] = a[v.key] !== undefined ? Number(a[v.key]) : 0;
+CMDQ_REGIONS.forEach(r => {
+        const isAct = !!a[`cmdq_${r.key}_active`];
+        payload[`cmdq_${r.key}_freq`] = isAct ? Number(a[`cmdq_${r.key}_freq`] || 0) : 0;
+        payload[`cmdq_${r.key}_sev`]  = isAct ? Number(a[`cmdq_${r.key}_sev`] || 0) : 0;
+        payload[`cmdq_${r.key}_int`]  = isAct ? Number(a[`cmdq_${r.key}_int`] || 0) : 0;
+        payload[`vas_${r.key}`]       = isAct ? Number(a[`vas_${r.key}`] || 0) : 0;
       });
       payload.phase2_pref = a.phase2_pref !== undefined ? a.phase2_pref : '0';
       return payload;
@@ -1664,9 +1709,9 @@
         for (let i = 32; i <= 55; i++) a[`c_q${i}`] = '25';
       } else if (state.step === 7) {
         Object.assign(a, { ipaq_q1: '2', ipaq_q2_h: '0', ipaq_q2_m: '30', ipaq_q3: '0', ipaq_q5: '5', ipaq_q6_h: '0', ipaq_q6_m: '45', ipaq_q7_h: '6', ipaq_q7_m: '0' });
-      } else if (state.step === 8) {
-        CMDQ_REGIONS.forEach(r => { a[`cmdq_${r.key}_freq`] = '1.5'; a[`cmdq_${r.key}_sev`] = '2'; a[`cmdq_${r.key}_int`] = '1'; });
-        VAS_REGIONS.forEach(v => { a[v.key] = '4'; });
+     } else if (state.step === 8) {
+        a.cmdq_no_pain = false;
+        a.cmdq_neck_active = true; a.cmdq_neck_freq = '1.5'; a.cmdq_neck_sev = '2'; a.cmdq_neck_int = '1'; a.vas_neck = '4';
         a.phase2_pref = '2';
       }
       saveDraft();
