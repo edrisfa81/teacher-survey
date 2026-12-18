@@ -68,31 +68,15 @@
     </div>
   </header>
 
-  <!-- نوار تست سریع (فقط در حالت پژوهشگر نمایش داده می‌شود) -->
-  <div id="devQuickBar" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5 text-xs">
-    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span class="font-bold text-amber-900">حالت تست سریع پژوهشگر:</span>
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="autoFillCurrentStep()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700">پر کردن خودکار این صفحه</button>
-        <button type="button" onclick="goToStep(Math.max(0, state.step - 1))" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-400 text-amber-900 font-bold">مرحله قبل</button>
-        <button type="button" onclick="goToStep(Math.min(9, state.step + 1))" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-400 text-amber-900 font-bold">پرش به مرحله بعد</button>
-        <button type="button" onclick="toggleDevBar(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-bold">بستن</button>
-      </div>
-    </div>
-  </div>
-
   <!-- محتوای اصلی -->
   <main class="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
     <div id="appContainer"></div>
   </main>
 
-  <!-- فوتر با دکمه مخفی پنل پژوهشگر -->
+  <!-- فوتر -->
   <footer class="mt-auto border-t border-slate-200 bg-white/80 py-4 px-4 text-center text-xs text-slate-500">
-    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="max-w-3xl mx-auto">
       <span>دانشگاه شهید بهشتی — پژوهش ارگونومی و سلامت اسکلتی-عضلانی معلمان</span>
-      <button type="button" onclick="openAdminAuth()" class="text-slate-400 hover:text-slate-600 transition text-[11px] px-2 py-1 rounded-lg">
-        مدیریت پژوهشگر
-      </button>
     </div>
   </footer>
 
@@ -112,102 +96,11 @@
     </div>
   </div>
 
-  <!-- مودال رمز عبور پنل پژوهشگر -->
-  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-base font-extrabold text-slate-900 mb-2">ورود به پنل پژوهشگر</h3>
-      <p class="text-xs text-slate-600 mb-4">لطفاً رمز عبور مدیریت را وارد کنید:</p>
-      <input id="adminPassInput" type="password" dir="ltr" placeholder="Password"
-        onkeydown="if(event.key==='Enter') verifyAdminPass()"
-        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <div class="flex gap-2">
-        <button type="button" onclick="verifyAdminPass()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">ورود</button>
-        <button type="button" onclick="closeModal('adminAuthModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">انصراف</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- مودال پنل پژوهشگر -->
-  <div id="adminPanelModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
-        <h3 class="text-base font-extrabold text-slate-900">پنل مدیریت پژوهشگر</h3>
-        <button type="button" onclick="closeModal('adminPanelModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">بستن ✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
-
-        <!-- ۱. تست سریع و پرش بین مراحل -->
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-          <h4 class="font-extrabold text-amber-900 mb-2">۱. تست سریع و پرش مستقیم بین مراحل</h4>
-          <div class="flex flex-wrap gap-1.5 mb-3">
-            <button type="button" onclick="jumpFromAdmin(0)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۰: شروع</button>
-            <button type="button" onclick="jumpFromAdmin(1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۱: دموگرافیک</button>
-            <button type="button" onclick="jumpFromAdmin(2)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۲: بیومکانیک</button>
-            <button type="button" onclick="jumpFromAdmin(3)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۳: مجازی</button>
-            <button type="button" onclick="jumpFromAdmin(4)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۴: COPSOQ-1</button>
-            <button type="button" onclick="jumpFromAdmin(5)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۵: COPSOQ-2</button>
-            <button type="button" onclick="jumpFromAdmin(6)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۶: COPSOQ-3</button>
-            <button type="button" onclick="jumpFromAdmin(7)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۷: IPAQ</button>
-            <button type="button" onclick="jumpFromAdmin(8)" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">۸: CMDQ+VAS</button>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="toggleDevBar(true); closeModal('adminPanelModal');" class="px-3 py-2 rounded-xl bg-amber-600 text-white font-bold">فعال‌سازی نوار تست سریع</button>
-            <button type="button" onclick="clearDraftConfirm()" class="px-3 py-2 rounded-xl bg-red-100 text-red-700 font-bold">پاک کردن پیش‌نویس فعلی</button>
-          </div>
-        </div>
-
-        <!-- ۲. اتصال گوگل شیت و خروجی SPSS -->
-        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-3">
-          <h4 class="font-extrabold text-blue-900">۲. اتصال Google Sheet و خروجی اکسل/CSV (آماده SPSS)</h4>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">لینک Web App گوگل‌شیت (ثبت‌شده در کد):</label>
-            <input id="adminSheetUrl" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-xs" />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="saveSheetUrl()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold">ذخیره موقت لینک</button>
-            <button type="button" onclick="sendTestRow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold">ارسال یک سطر تست به Google Sheet</button>
-            <button type="button" onclick="exportCurrentCSV()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold">دانلود خروجی CSV (کدگذاری SPSS)</button>
-          </div>
-        </div>
-
-        <!-- ۳. پیش‌نمایش محلی تصاویر -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <h4 class="font-extrabold text-slate-800">۳. تست محلی تصاویر (پوسچر و بنرها)</h4>
-          <p class="text-xs text-slate-600">برای آزمایش تصاویر روی کامپیوتر قبل از آپلود در گیت‌هاب، می‌توانید فایل‌ها را اینجا انتخاب کنید:</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-              <span>سر و گردن خانم:</span>
-              <input type="file" accept="image/*" class="hidden" onchange="previewLocalImage('female_neck', this)" />
-              <span class="text-blue-600 font-bold">انتخاب فایل</span>
-            </label>
-            <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-              <span>شانه‌ها خانم:</span>
-              <input type="file" accept="image/*" class="hidden" onchange="previewLocalImage('female_shoulder', this)" />
-              <span class="text-blue-600 font-bold">انتخاب فایل</span>
-            </label>
-            <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-              <span>سر و گردن آقا:</span>
-              <input type="file" accept="image/*" class="hidden" onchange="previewLocalImage('male_neck', this)" />
-              <span class="text-blue-600 font-bold">انتخاب فایل</span>
-            </label>
-            <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-              <span>شانه‌ها آقا:</span>
-              <input type="file" accept="image/*" class="hidden" onchange="previewLocalImage('male_shoulder', this)" />
-              <span class="text-blue-600 font-bold">انتخاب فایل</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- ۴. کد آماده Google Apps Script -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="font-extrabold text-slate-800">۴. کد آماده Google Apps Script</h4>
-            <button type="button" onclick="copyAppsScript()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">کپی کد</button>
-          </div>
-          <textarea id="appsScriptCode" dir="ltr" readonly rows="5" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-mono text-[11px] text-slate-700"></textarea>
-        </div>
-
-      </div>
+  <!-- مودال کپچا (Cloudflare Turnstile) -->
+  <div id="tsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+      <p class="text-sm font-bold text-slate-800 mb-4">برای ثبت نهایی، لطفاً تأیید امنیتی را انجام دهید</p>
+      <div id="tsBox" class="flex justify-center min-h-[70px]"></div>
     </div>
   </div>
 
@@ -215,7 +108,8 @@
     // =========================================================================
     // ۱. تنظیمات پایه، لینک گوگل‌شیت و تصاویر پیش‌فرض
     // =========================================================================
-    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzwF4GVyLj1PmCmYmMQIvYO2VP5grDNSQjCAs7DQ7x2IHWMEycKWFmDiOhiJj_5EG2W/exec';
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzwF4GVyLj1PmCmYmMQIvYO2VP5grDNSQjCAs7DQ7x2IHWMEycKWFmDiOhiJj_5EG2W/exec'; // آدرس Web App گوگل (همان آدرسی که با script.google.com/macros/s/ شروع می‌شود)
+    const TURNSTILE_SITEKEY = ''; // کلید عمومی (Site key) کپچای Cloudflare؛ اگر خالی باشد کپچا غیرفعال است
     const STORAGE_KEY = 'sbu_teacher_ergo_survey_v2';
 
     const DEFAULT_IMAGES = {
@@ -266,7 +160,7 @@
             state = {
               ...state,
               ...parsed,
-              sheetUrl: parsed.sheetUrl || DEFAULT_SHEET_URL,
+              sheetUrl: DEFAULT_SHEET_URL,
               answers: parsed.answers || {}
             };
           }
@@ -1604,35 +1498,125 @@ CMDQ_REGIONS.forEach(r => {
       return payload;
     }
 
-    async function submitSurvey() {
-      if (!validateStep(8)) return;
-      const btn = document.getElementById('primaryNextBtn');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'در حال ارسال اطلاعات...';
-      }
-      const payload = buildCodedPayload();
+    let isSubmitting = false;
+    const MAX_ATTEMPTS = 6;
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    function loadTurnstileScript() {
+      if (!TURNSTILE_SITEKEY || window.turnstile || document.getElementById('tsScript')) return;
+      const sc = document.createElement('script');
+      sc.id = 'tsScript';
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true;
+      document.head.appendChild(sc);
+    }
+
+    async function getTurnstileToken() {
+      if (!TURNSTILE_SITEKEY) return '';
+      loadTurnstileScript();
+      for (let i = 0; i < 100 && !window.turnstile; i++) await sleep(100);
+      if (!window.turnstile) throw new Error('turnstile-missing');
+      return new Promise((resolve, reject) => {
+        const modal = document.getElementById('tsModal');
+        const box = document.getElementById('tsBox');
+        box.innerHTML = '';
+        modal.classList.remove('hidden');
+        const fail = (e) => { modal.classList.add('hidden'); reject(new Error(e)); };
+        window.turnstile.render(box, {
+          sitekey: TURNSTILE_SITEKEY,
+          callback: (t) => { modal.classList.add('hidden'); resolve(t); },
+          'error-callback': () => fail('turnstile-error'),
+          'timeout-callback': () => fail('turnstile-timeout'),
+          'expired-callback': () => fail('turnstile-expired')
+        });
+      });
+    }
+
+    // یک بار ارسال؛ وضعیت سرور را برمی‌گرداند: ok | busy | error | full | captcha | unknown
+    async function postOnce(payload) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 60000);
       try {
-        await fetch(state.sheetUrl || DEFAULT_SHEET_URL, {
+        const res = await fetch(DEFAULT_SHEET_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        const j = await res.json();
+        return (j && j.status) || 'unknown';
+      } catch (e) {
+        // خواندن پاسخ ممکن نشد؛ با روش قدیمی (بدون خواندن پاسخ) می‌فرستیم.
+        // اگر اینترنت واقعاً قطع باشد این هم خطا می‌دهد.
+        // ثبت تکراری توسط سرور (با کد پیگیری) جلوگیری می‌شود.
+        await fetch(DEFAULT_SHEET_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
+        return 'ok';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function submitSurvey() {
+      if (isSubmitting) return;
+      if (!validateStep(8)) return;
+      const btn = document.getElementById('primaryNextBtn');
+      const setBtn = (txt, disabled) => {
+        if (btn) { btn.disabled = disabled; btn.textContent = txt; }
+      };
+      isSubmitting = true;
+      setBtn('در حال ثبت پاسخ‌ها... لطفاً صفحه را نبندید', true);
+
+      const payload = buildCodedPayload();
+      saveDraft(); // کد پیگیری در پیش‌نویس ذخیره می‌ماند تا ارسال مجدد تکراری ثبت نشود
+
+      try {
+        payload.cf_token = await getTurnstileToken();
+      } catch (e) {
+        showToast('تأیید امنیتی انجام نشد. لطفاً اینترنت را بررسی کنید و دوباره روی ثبت نهایی بزنید.', 'error');
+        setBtn('ثبت نهایی پرسشنامه ✓', false);
+        isSubmitting = false;
+        return;
+      }
+
+      let success = false;
+      let lastStatus = '';
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        try {
+          lastStatus = await postOnce(payload);
+        } catch (e) {
+          lastStatus = 'network';
+        }
+        if (lastStatus === 'ok') { success = true; break; }
+        if (lastStatus === 'full') break;
+        if (lastStatus === 'captcha') break;
+        if (attempt < MAX_ATTEMPTS) {
+          setBtn('سرور شلوغ است؛ تلاش مجدد (' + attempt + ' از ' + (MAX_ATTEMPTS - 1) + ')... لطفاً صبر کنید', true);
+          payload.cf_token = ''; // توکن فقط یک بار مصرف می‌شود؛ سرور تأییدِ اول را با کد پیگیری به خاطر می‌سپارد
+          await sleep(3000 + Math.random() * 5000 * attempt);
+        }
+      }
+
+      if (success) {
         state.step = 9;
         saveDraft();
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } catch (err) {
-        showToast('خطا در ارسال اطلاعات. لطفاً اتصال اینترنت را بررسی کرده و مجدداً تلاش کنید.', 'error');
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'ثبت نهایی پرسشنامه ✓';
-        }
+      } else {
+        let msg = 'ثبت انجام نشد. لطفاً اینترنت را بررسی کنید و چند دقیقه بعد دوباره روی «ثبت نهایی» بزنید. پاسخ‌های شما از بین نرفته است.';
+        if (lastStatus === 'full') msg = 'ظرفیت جمع‌آوری اطلاعات تکمیل شده است. با پژوهشگر تماس بگیرید.';
+        if (lastStatus === 'captcha') msg = 'تأیید امنیتی ناموفق بود. صفحه را نبندید و دوباره روی «ثبت نهایی» بزنید.';
+        showToast(msg, 'error');
+        setBtn('ثبت نهایی پرسشنامه ✓', false);
       }
+      isSubmitting = false;
     }
 
-    function resetForNewUser() {
+        function resetForNewUser() {
       localStorage.removeItem(STORAGE_KEY);
       state = { step: 0, consent: false, startedAt: Date.now(), trackingCode: '', sheetUrl: DEFAULT_SHEET_URL, answers: {} };
       render();
@@ -1653,135 +1637,8 @@ CMDQ_REGIONS.forEach(r => {
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
-    function openAdminAuth() {
-      document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminAuthModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
-    }
-    function verifyAdminPass() {
-      const p = document.getElementById('adminPassInput').value;
-      if (p === 'admin123') {
-        closeModal('adminAuthModal');
-        document.getElementById('adminSheetUrl').value = state.sheetUrl || DEFAULT_SHEET_URL;
-        document.getElementById('appsScriptCode').value = APPS_SCRIPT_TEMPLATE;
-        document.getElementById('adminPanelModal').classList.remove('hidden');
-      } else {
-        showToast('رمز عبور نادرست است.', 'error');
-      }
-    }
-    function jumpFromAdmin(s) {
-      closeModal('adminPanelModal');
-      goToStep(s);
-    }
-    function toggleDevBar(show) {
-      document.getElementById('devQuickBar').classList.toggle('hidden', !show);
-    }
-    function clearDraftConfirm() {
-      resetForNewUser();
-      closeModal('adminPanelModal');
-      showToast('پیش‌نویس پاک شد.', 'info');
-    }
-    function saveSheetUrl() {
-      const u = document.getElementById('adminSheetUrl').value.trim();
-      if (u) {
-        state.sheetUrl = u;
-        saveDraft();
-        showToast('لینک گوگل‌شیت ذخیره شد.', 'success');
-      }
-    }
-    async function sendTestRow() {
-      const payload = buildCodedPayload();
-      payload.d_name = 'تست سیستم (پژوهشگر)';
-      payload.tracking_code = 'TEST-' + Math.floor(1000 + Math.random() * 9000);
-      try {
-        await fetch(state.sheetUrl || DEFAULT_SHEET_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        showToast('سطر تست ارسال شد! گوگل‌شیت خود را بررسی کنید.', 'success');
-      } catch (e) {
-        showToast('خطا در ارسال سطر تست.', 'error');
-      }
-    }
-    function exportCurrentCSV() {
-      const data = buildCodedPayload();
-      const headers = Object.keys(data);
-      const values = headers.map(h => `"${String(data[h]).replace(/"/g, '""')}"`);
-      const csv = '\uFEFF' + headers.join(',') + '\n' + values.join(',');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `sbu_survey_${data.tracking_code}.csv`;
-      a.click();
-      showToast('فایل CSV با انکودینگ UTF-8 BOM دانلود شد.', 'success');
-    }
-    function previewLocalImage(key, input) {
-      if (input.files && input.files[0]) {
-        imageOverrides[key] = URL.createObjectURL(input.files[0]);
-        render();
-        showToast('تصویر محلی بارگذاری شد.', 'success');
-      }
-    }
-    function copyAppsScript() {
-      const ta = document.getElementById('appsScriptCode');
-      ta.select();
-      document.execCommand('copy');
-      showToast('کد Google Apps Script کپی شد.', 'success');
-    }
-    function autoFillCurrentStep() {
-      const a = state.answers;
-      if (state.step === 0) { state.consent = true; }
-      else if (state.step === 1) {
-        Object.assign(a, {
-          d_name: 'معلم تستی', d_phone: '09123456789', d_age: '35', d_gender: '1',
-          d_height: '165', d_weight: '64', d_hand: '1', d_grade: '2', d_course_type: '1',
-          d_exp: '10', d_location: '1', d_board: '2', d_injury: '0', d_disease: '0'
-        });
-      } else if (state.step === 2) {
-        Object.assign(a, {
-          b_q1: '3', b_q2: '2', b_q3: '2', b_q4: '2', b_q5: '2', b_q6: '2',
-          b_q7: ['forward', 'down'], b_q8: '1', b_q9: '2', b_q11: '2', b_q12: '1', b_q13: '2'
-        });
-      } else if (state.step === 3) {
-        for (let i = 1; i <= 11; i++) a[`v_q${i}`] = '1';
-      } else if (state.step === 4) {
-        for (let i = 1; i <= 15; i++) a[`c_q${i}`] = '50';
-      } else if (state.step === 5) {
-        for (let i = 16; i <= 31; i++) a[`c_q${i}`] = '50';
-      } else if (state.step === 6) {
-        for (let i = 32; i <= 55; i++) a[`c_q${i}`] = '25';
-      } else if (state.step === 7) {
-        Object.assign(a, { ipaq_q1: '2', ipaq_q2_h: '0', ipaq_q2_m: '30', ipaq_q3: '0', ipaq_q5: '5', ipaq_q6_h: '0', ipaq_q6_m: '45', ipaq_q7_h: '6', ipaq_q7_m: '0' });
-     } else if (state.step === 8) {
-        a.cmdq_no_pain = false;
-        a.cmdq_neck_active = true; a.cmdq_neck_freq = '1.5'; a.cmdq_neck_sev = '2'; a.cmdq_neck_int = '1'; a.vas_neck = '4';
-        a.phase2_pref = '2';
-      }
-      saveDraft();
-      render();
-      showToast('این صفحه برای تست پر شد.', 'info');
-    }
-
-    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-  try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    var data = JSON.parse(e.postData.contents);
-    var headers = ['tracking_code','submitted_at','duration_sec','d_name','d_phone','d_age','d_gender','d_height','d_weight','bmi','d_hand','d_grade','d_course_type','d_exp','d_location','d_board','d_injury','d_injury_desc','d_disease','b_q1','b_q2','b_q3','b_q4','b_q5','b_q6','b_q7_up','b_q7_forward','b_q7_down','b_q8','b_q9','b_q10','b_q11','b_q12','b_q13','v_q1','v_q2','v_q3','v_q4','v_q5','v_q6','v_q7','v_q8','v_q9','v_q10','v_q11'];
-    for (var i = 1; i <= 55; i++) headers.push('c_q' + i);
-    headers = headers.concat(['ipaq_q1_days','ipaq_q2_min_day','ipaq_q3_days','ipaq_q4_min_day','ipaq_q5_days','ipaq_q6_min_day','ipaq_q7_sit_min_day','cmdq_neck_freq','cmdq_neck_sev','cmdq_neck_int','cmdq_shoulder_freq','cmdq_shoulder_sev','cmdq_shoulder_int','cmdq_upper_back_freq','cmdq_upper_back_sev','cmdq_upper_back_int','cmdq_upper_arm_freq','cmdq_upper_arm_sev','cmdq_upper_arm_int','vas_neck','vas_r_shoulder','vas_l_shoulder','vas_upper_back','phase2_pref']);
-    if (sheet.getLastRow() === 0) sheet.appendRow(headers);
-    sheet.appendRow(headers.map(function(h){ return data[h] !== undefined ? data[h] : ''; }));
-    return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}`;
-
     // اجرای اولیه
+    loadTurnstileScript();
     loadDraft();
     render();
   </script>
